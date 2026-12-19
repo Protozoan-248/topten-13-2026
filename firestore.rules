@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Ticks for the 16 pubs of TopTen #13: anyone with the page can read and tick.
+    match /visits/{pub} {
+      function known() {
+        return pub in ['neptun','novy-raj','u-vrby','vyhlidka','harrachovka','smichov',
+                       'zeleny-strom','u-beranu','u-nousku','vycep','u-zida','pod-kastanem',
+                       'u-krivanku','kechrovka','zlaty-lev','zeme-zaslibena'];
+      }
+      allow read: if true;
+      allow delete: if known();
+      allow create, update: if known()
+        && request.resource.data.keys().hasOnly(['at', 't'])
+        && request.resource.data.at is string
+        && request.resource.data.at.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (!('t' in request.resource.data)
+            || (request.resource.data.t is string
+                && request.resource.data.t.matches('^[0-9]{2}:[0-9]{2}$')));
+    }
+    // Everything else stays closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
