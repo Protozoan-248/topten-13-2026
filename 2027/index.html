@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TopTen #14 | 2027 — Tábor II</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#666,#a5a5a5);--line:light-dark(#ddd,#333);--acc:#14653a;--acc2:light-dark(#e2f1e6,#10281a);--card:light-dark(#f6f6f6,#1c1c1c)}
+:root[data-skin=pivo]{--acc:#a35a00;--acc2:light-dark(#fcefd6,#3a2a10)}
+:root[data-skin=nebe]{--acc:#5c526e;--acc2:light-dark(#ecebf2,#221e2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>try{const k=JSON.parse(localStorage.getItem("tabor-skin"));if(k)document.documentElement.dataset.skin=k}catch(e){}</script>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:#fff;padding:18px 16px 16px}
+.hin{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800}
+.sub{margin:4px 0 0;font-size:15px;opacity:.92}
+.prog{flex:1 1 260px;max-width:420px}
+.pnum{font-size:30px;font-weight:800;line-height:1}
+.pnum small{font-size:15px;font-weight:600;opacity:.9}
+.bar{height:10px;background:rgba(255,255,255,.3);border-radius:5px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:5px;transition:width .3s}
+</style>
+<header>
+  <div class="hin">
+    <div>
+      <h1>TopTen #14 | 2027 — Tábor II</h1>
+      <p class="sub">16 objektů seřazených dle sobotní otevírací doby</p>
+    </div>
+    <div class="prog" aria-live="polite">
+      <div class="pnum"><span id="done">0</span> <small>z 16 navštíveno · zbývá <span id="left">16</span></small></div>
+      <div class="bar"><i id="barfill"></i></div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}.mapcol{position:sticky;top:12px}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tools button{min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);border-radius:22px;font-weight:600;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tools .zoom{margin-left:auto;display:flex;gap:6px}
+.skins{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;font-size:14px}
+.skins span{color:var(--mut);margin-right:2px}
+.skins button{min-height:44px;padding:0 12px 0 8px;border:2px solid var(--line);background:var(--bg);border-radius:22px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px}
+.skins button i{width:20px;height:20px;border-radius:50%;display:block}
+.skins button[aria-pressed=true]{border-color:var(--ink)}
+.tools .zoom button{width:44px;padding:0;font-size:22px;line-height:1}
+.mapbox{overflow:auto;border:2px solid var(--ink);border-radius:10px;background:#fff;max-height:78vh;-webkit-overflow-scrolling:touch}
+.mapin{position:relative;width:100%}
+.mapin img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+#pins{position:absolute;inset:0;width:100%;height:100%}
+.pin{cursor:pointer}
+.pin text{font:800 12px Archivo,Arial,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin .ring{fill:var(--acc);stroke:#fff;stroke-width:2}
+.pin text{fill:#fff}
+.pin.unc .ring{fill:#fff;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:4 2.5}
+.pin.unc text{fill:var(--acc)}
+.pin.vis .ring{fill:#fff;stroke:#9a9a9a;stroke-width:1.5;stroke-dasharray:none}
+.pin.vis text{fill:#9a9a9a}
+.pin .lead{stroke:#111;stroke-width:1.2}.pin .dot{fill:#111}
+.pin.vis .lead{stroke:#aaa}.pin.vis .dot{fill:#aaa}
+.pin.sel .ring{stroke:#111;stroke-width:3.5}
+.hide-vis .pin.vis{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend b{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+.k1{background:var(--acc)}.k2{border:2px dashed var(--acc)}.k3{border:1.5px solid #9a9a9a;background:#fff}
+#selcard{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--acc2);display:none;gap:12px;align-items:center;flex-wrap:wrap}
+#selcard.on{display:flex}
+#selcard .t{flex:1 1 200px}
+#selcard strong{font-size:18px}
+#selcard .hh{font-weight:600}
+#selcard .nn{font-size:14px;color:var(--mut)}
+</style>
+<main>
+  <section class="mapcol" aria-label="Mapa">
+    <div class="skins" id="skins" role="group" aria-label="Barva">
+      <button data-skin="" aria-pressed="true"><i style="background:#14653a"></i>Zelená vánoční</button>
+      <button data-skin="pivo" aria-pressed="false"><i style="background:#a35a00"></i>Chlazená pivní</button>
+      <button data-skin="nebe" aria-pressed="false"><i style="background:#5c526e"></i>Zataženě nebeská</button>
+    </div>
+    <div class="tools">
+      <button id="hidebtn" aria-pressed="false">Skrýt navštívené</button>
+      <div class="zoom">
+        <button id="zout" aria-label="Oddálit">−</button>
+        <button id="zin" aria-label="Přiblížit">+</button>
+      </div>
+    </div>
+    <div class="mapbox" id="mapbox">
+      <div class="mapin" id="mapin">
+        <img src="map.svg" alt="Mapa Tábora a Sezimova Ústí s ulicemi, železnicí a řekou Lužnicí" width="6970" height="6600">
+        <svg id="pins" viewBox="0 0 6970 6600" aria-label="Špendlíky hospod"></svg>
+      </div>
+    </div>
+    <div class="legend">
+      <span><b class="k1"></b>ještě nenavštíveno</span>
+      <span><b class="k2"></b>nejisté — ověřit předem</span>
+      <span><b class="k3"></b>navštíveno</span>
+      <span>Mapa © přispěvatelé OpenStreetMap</span>
+    </div>
+    <div id="selcard" aria-live="polite">
+      <div class="t"><strong id="selname"></strong> <span class="hh" id="selhrs"></span><div class="nn" id="selnote"></div></div>
+      <button class="tick" id="seltick"></button>
+    </div>
+  </section>
+
+<style>
+.listcol h2{margin:0 0 4px;font-size:22px}
+.status{font-size:14px;color:var(--mut);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li label{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+li.sel label{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+li input{width:24px;height:24px;accent-color:var(--acc);margin:0}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--acc);color:#fff}
+li.unc .num{background:transparent;color:var(--acc);border:2px dashed var(--acc)}
+.nm{font-weight:600;line-height:1.25}
+.nt{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.hr{font-weight:800;white-space:nowrap;text-align:right}
+.hr small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+li.vis label{background:var(--card)}
+li.vis .num{background:#9a9a9a;color:#fff;border:0}
+li.vis .nmt{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--mut)}
+.hide-vis li.vis{display:none}
+.tick{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);background:var(--bg);font-weight:600;cursor:pointer}
+.tick.on{background:var(--ink);color:var(--bg)}
+.foot{font-size:13px;color:var(--mut);margin-top:14px}
+#alldone{display:none;padding:14px;border-radius:10px;background:var(--acc);color:#fff;font-weight:800;font-size:18px;margin-bottom:10px}
+</style>
+  <section class="listcol" aria-label="Seznam hospod">
+    <h2>Seznam</h2>
+    <p class="status" id="status">Načítám společný seznam…</p>
+    <div id="alldone">Všech 16 hospod máte za sebou. Na zdraví!</div>
+    <ol id="list"></ol>
+    <p class="foot">Hodiny platí pro sobotu, ověřeno 11. 12. 2026 (Firmy.cz a weby podniků). U Harrachovky uvádí web zimní provoz 11–18, jinde 10–21. Polohy U Zeleného stromu a Výčepu jsou podle adresy, mohou být o pár metrů vedle.</p>
+  </section>
+</main>
+
+<script>
+{
+const PUBS = [
+  {id:"neptun",n:1,name:"Bar Neptun",note:"Autobusák",h:"9:00–21:00",x:3847,y:1923,o:[5,3.5]},
+  {id:"novy-raj",n:2,name:"Nový ráj",note:"Jordán",h:"10:00–22:00",x:3165,y:1553,o:[-3.5,4.5]},
+  {id:"u-vrby",n:3,name:"Restaurace U Vrby",note:"Sezimák",h:"10:00–24:00",x:6052,y:5707},
+  {id:"vyhlidka",n:4,name:"Na Pěkné Vyhlídce",note:"k Vožici",h:"10:30–23:00",x:4183,y:891},
+  {id:"harrachovka",n:5,name:"Lesní restaurace Harrachovka",note:"hodiny se liší: web 11–18, jinde 10–21",h:"11:00–18:00",x:426,y:2520,u:1},
+  {id:"smichov",n:6,name:"Smíchov 1869",note:"písecká výpadovka",h:"11:00–22:00",x:1876,y:1346,o:[5,4.5]},
+  {id:"zeleny-strom",n:7,name:"U Zeleného stromu",note:"Arbeiterova, u náměstí",h:"11:00–24:00",x:2547,y:1966,o:[-5,4]},
+  {id:"u-beranu",n:8,name:"Hostinec U Beranů",note:"u železničního mostu",h:"14:00–22:00",x:3477,y:2453,o:[-5.5,-4.5]},
+  {id:"u-nousku",n:9,name:"U Nousků",note:"Klokoty",h:"14:00–22:00",x:1621,y:1396,o:[-6,3]},
+  {id:"vycep",n:10,name:"Výčep",note:"náměstí, vedle Zlatého lva",h:"14:00–24:00",x:2646,y:1922,o:[0.5,6.5]},
+  {id:"u-zida",n:11,name:"Pivnice U Žida",note:"za kolejemi",h:"15:00–22:00",x:3987,y:1485,o:[4.5,3.5]},
+  {id:"pod-kastanem",n:12,name:"Pod Kaštanem",note:"Chýnovská",h:"16:00–23:00",x:6540,y:2882},
+  {id:"u-krivanku",n:13,name:"U Křivánků",note:"Sezimák",h:"16:00–23:00",x:4394,y:5114},
+  {id:"kechrovka",n:14,name:"Pivnice Kechrovka",note:"Ústecká 476 · hodiny nezjištěny",h:"?",x:3399,y:2347,o:[-6.5,1.5],u:1},
+  {id:"zlaty-lev",n:15,name:"Pivnice U Zlatého Lva",note:"Vodní · možná zavřeno",h:"?",x:2754,y:1971,o:[5.5,-3.5],u:1},
+  {id:"zeme-zaslibena",n:16,name:"Země zaslíbená",note:"Husovo nám. · hodiny nezjištěny",h:"?",x:3771,y:1983,o:[2.5,-6],u:1}
+];
+const VW = 6970, NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const visits = {};          // id -> {at:"YYYY-MM-DD"}
+let sel = null, db = null, mode = "loading";
+const ZOOMS = [1, 1.6, 2.5, 4];
+let zi = innerWidth < 700 ? 1 : 0;
+
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const today = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const stamp = () => { const d = new Date(); return {at: today(), t: String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}; };
+const when = v => v && v.at ? fmt(v.at) + (v.t ? " v " + v.t : "") : "";
+const fmt = s => { const p = (s||"").split("-"); return p.length === 3 ? (+p[2])+". "+(+p[1])+". "+p[0] : ""; };
+
+/* ---------- list ---------- */
+const list = $("list");
+list.innerHTML = PUBS.map(p => `
+  <li id="li-${p.id}" class="${p.u ? "unc" : ""}">
+    <label>
+      <input type="checkbox" data-id="${p.id}" aria-label="Navštíveno: ${p.name}">
+      <span class="num">${p.n}</span>
+      <span class="nm"><span class="nmt">${p.name}</span><span class="nt">${p.note}</span></span>
+      <span class="hr">${p.h}<small class="vd"></small></span>
+    </label>
+  </li>`).join("");
+list.addEventListener("change", e => { const id = e.target.dataset.id; if (id) toggle(id, e.target.checked); });
+list.addEventListener("click", e => { const li = e.target.closest("li"); if (li) select(li.id.slice(3), false); });
+
+/* ---------- pins ---------- */
+const svg = $("pins");
+function drawPins(){
+  const k = VW / $("mapin").clientWidth;   // map units per screen px
+  svg.innerHTML = "";
+  for (const p of PUBS) {
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "pin" + (p.u ? " unc" : ""));
+    g.id = "pin-" + p.id;
+    g.setAttribute("transform", `translate(${p.x} ${p.y}) scale(${k})`);
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", p.n + " " + p.name);
+    const [dx, dy] = (p.o || [0,0]).map(v => v * 4);
+    const bx = dx, by = -dy;
+    let inner = "";
+    if (dx || dy) inner += `<line class="lead" x1="0" y1="0" x2="${bx}" y2="${by}"/><circle class="dot" r="2.6"/>`;
+    inner += `<circle cx="${bx}" cy="${by}" r="18" fill="transparent"/><circle class="ring" cx="${bx}" cy="${by}" r="11.5"/><text x="${bx}" y="${by}">${p.n}</text>`;
+    g.innerHTML = inner;
+    svg.appendChild(g);
+  }
+  paint();
+}
+svg.addEventListener("click", e => { const g = e.target.closest(".pin"); if (g) select(g.id.slice(4), true); });
+svg.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".pin")) { e.preventDefault(); select(e.target.id.slice(4), true); } });
+const ro = new ResizeObserver(drawPins); ro.observe($("mapin"));
+
+/* ---------- selection card ---------- */
+function select(id, fromMap){
+  sel = id; const p = PUBS.find(q => q.id === id);
+  $("selname").textContent = p.n + ". " + p.name;
+  $("selhrs").textContent = p.h === "?" ? "· hodiny nezjištěny" : "· sobota " + p.h;
+  $("selnote").textContent = p.note;
+  $("selcard").classList.add("on");
+  if (fromMap && innerWidth >= 960) $("li-" + id).scrollIntoView({block:"nearest", behavior:"smooth"});
+  paint(true);
+}
+$("seltick").addEventListener("click", () => { if (sel) toggle(sel, !visits[sel]); });
+
+/* ---------- render state ---------- */
+function paint(keepInputs){
+  let done = 0;
+  for (const p of PUBS) {
+    const v = !!visits[p.id]; if (v) done++;
+    const li = $("li-" + p.id);
+    li.classList.toggle("vis", v); li.classList.toggle("sel", sel === p.id);
+    if (!keepInputs) li.querySelector("input").checked = v;
+    li.querySelector(".vd").textContent = v && visits[p.id].at ? "navštíveno " + when(visits[p.id]) : "";
+    const g = $("pin-" + p.id);
+    if (g) { g.classList.toggle("vis", v); g.classList.toggle("sel", sel === p.id); }
+  }
+  $("done").textContent = done; $("left").textContent = PUBS.length - done;
+  $("barfill").style.width = (done / PUBS.length * 100) + "%";
+  $("alldone").style.display = done === PUBS.length ? "block" : "none";
+  if (sel) { const b = $("seltick"), v = !!visits[sel], sp = PUBS.find(q => q.id === sel);
+    $("selnote").textContent = sp.note + (v && visits[sel].at ? " · navštíveno " + when(visits[sel]) : ""); b.textContent = v ? "✓ Navštíveno" : "Označit jako navštívené"; b.classList.toggle("on", v); }
+}
+
+/* ---------- saving ---------- */
+async function toggle(id, on){
+  const prev = visits[id];
+  if (on) visits[id] = stamp(); else delete visits[id];
+  paint();
+  if (mode === "shared") {
+    try {
+      if (on) await db.set(id, {at: visits[id].at, t: visits[id].t});
+      else await db.del(id);
+    } catch (err) {
+      if (prev) visits[id] = prev; else delete visits[id];
+      paint();
+      $("status").textContent = "Uložit se nepodařilo — zkontrolujte připojení k internetu a zkuste to znovu.";
+    }
+  } else {
+    store.set("tabor-2027-visits", visits);
+  }
+}
+function localMode(msg){
+  mode = "local";
+  Object.assign(visits, store.get("tabor-2027-visits") || {});
+  $("status").textContent = msg;
+  paint();
+}
+
+/* ---------- filter + zoom ---------- */
+const hb = $("hidebtn");
+function setHide(on){ document.body.classList.toggle("hide-vis", on); hb.setAttribute("aria-pressed", on); store.set("tabor-hide", on); }
+hb.addEventListener("click", () => setHide(hb.getAttribute("aria-pressed") !== "true"));
+setHide(!!store.get("tabor-hide"));
+function setZoom(i, cx, cy){
+  const box = $("mapbox"), before = $("mapin").clientWidth;
+  const fx = cx ?? (box.scrollLeft + box.clientWidth/2) / before;
+  const fy = cy ?? (box.scrollTop + box.clientHeight/2) / (before * 6600 / VW);
+  zi = Math.max(0, Math.min(ZOOMS.length - 1, i));
+  $("mapin").style.width = (ZOOMS[zi] * 100) + "%";
+  const w = $("mapin").clientWidth, h = w * 6600 / VW;
+  box.scrollLeft = fx * w - box.clientWidth/2; box.scrollTop = fy * h - box.clientHeight/2;
+  $("zout").disabled = zi === 0; $("zin").disabled = zi === ZOOMS.length - 1;
+}
+function setSkin(k){ if (k) document.documentElement.dataset.skin = k; else delete document.documentElement.dataset.skin; store.set("tabor-skin", k); for (const b of $("skins").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.skin === k); }
+$("skins").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setSkin(b.dataset.skin); });
+setSkin(store.get("tabor-skin") || "");
+$("zin").addEventListener("click", () => setZoom(zi + 1));
+$("zout").addEventListener("click", () => setZoom(zi - 1));
+setZoom(zi, 0.48, 0.3);
+
+paint();
+
+/* ---------- shared store: Firebase Firestore ---------- */
+const SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
+const fail = () => { clearTimeout(timer); if (mode === "loading") localMode("Společný seznam se nepodařilo načíst — odškrtnutí se zatím ukládá jen v tomto prohlížeči. Zkuste stránku obnovit."); };
+const timer = setTimeout(fail, 10000);
+(async () => {
+  try {
+    const FB = (await import("../firebase-config.js")).default;
+    const { initializeApp } = await import(SDK + "firebase-app.js");
+    const F = await import(SDK + "firebase-firestore.js");
+    const fs = F.getFirestore(initializeApp(FB));
+    db = {
+      set: (id, v) => F.setDoc(F.doc(fs, "years", "2027", "visits", id), v),
+      del: id => F.deleteDoc(F.doc(fs, "years", "2027", "visits", id))
+    };
+    F.onSnapshot(F.collection(fs, "years", "2027", "visits"), snap => {
+      clearTimeout(timer);
+      if (mode === "local") return;
+      mode = "shared";
+      for (const k of Object.keys(visits)) delete visits[k];
+      snap.forEach(d => { const v = d.data(); if (PUBS.some(p => p.id === d.id)) visits[d.id] = {at: v && v.at, t: v && v.t}; });
+      $("status").textContent = "Společný seznam — odškrtnutí vidí hned všichni, kdo mají odkaz. Klepněte na špendlík nebo řádek.";
+      paint();
+    }, fail);
+  } catch (err) { fail(); }
+})();
+}
+</script>
+</body>
+</html>
